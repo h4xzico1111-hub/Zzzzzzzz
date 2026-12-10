@@ -1,6 +1,6 @@
 <?php
 /* =====================================================================
-   ANISOL API & JSON DATA (No Folder/File Cache in Root)
+   ANISOL API & JSON DATA (Vercel Fix Included)
    ===================================================================== */
 @ini_set('max_execution_time', 120);
 @ini_set('memory_limit', '256M');
@@ -16,7 +16,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
     exit;
 }
 
-/* ============ SECURITY HARDENING ============ */
+/* ============ SECURITY HARDENING & VERCEL REDIRECT FIX ============ */
 $__host = $_SERVER['HTTP_HOST'] ?? '';
 $__isLocal = (
     strpos($__host, 'localhost') !== false ||
@@ -26,8 +26,12 @@ $__isLocal = (
     strpos($__host, ':') !== false
 );
 
-// Force HTTPS (ignore for localhost)
-if (!$__isLocal && (empty($_SERVER['HTTPS']) || $_SERVER['HTTPS'] === 'off')) {
+// Vercel proxy check for HTTPS
+$is_https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') 
+            || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
+
+// Force HTTPS (Redirect loop fixed for Vercel)
+if (!$__isLocal && !$is_https) {
     $__redirect = 'https://' . $__host . ($_SERVER['REQUEST_URI'] ?? '/');
     header('Location: ' . $__redirect, true, 301);
     exit;
@@ -42,7 +46,7 @@ $SITE_DESC = 'Watch anime online free in HD on Anisol. Hindi dubbed, English sub
 $API = "https://blakiteapi.xyz/api/getAllAnime.php";
 $EMBED = "https://blakiteapi.xyz";
 
-// SITE DIRECTORY MEIN KOI FOLDER NAHI BANEGA - SAB SYSTEM TEMP MEIN JAYEGA
+// SITE DIRECTORY MEIN KOI FOLDER NAHI BANEGA - SAB SYSTEM TEMP MEIN JAYEGA (Vercel me /tmp use hota hai)
 $TEMP_DIR = sys_get_temp_dir();
 $DATA_CACHE_FILE = $TEMP_DIR . '/anisol_data_cache.json'; 
 $TTL = 43200; // 12 hours
